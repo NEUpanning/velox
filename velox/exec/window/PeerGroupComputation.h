@@ -53,8 +53,6 @@ class PeerGroupComputation {
 
     auto peerStart = prevPeerStart;
     auto peerEnd = prevPeerEnd;
-    vector_size_t next = start;
-    vector_size_t index = 0;
     bool previousRowConsumed = false;
 
     if (rows.hasPreviousRow() && start < end) {
@@ -63,14 +61,11 @@ class PeerGroupComputation {
         // The cached interval is already known to tie. If it ended at the
         // old buffer boundary, only newly available rows can extend it.
         peerEnd = findEnd(rows, start, std::max(start + 1, peerEnd));
-        for (; next < std::min(end, peerEnd); ++next, ++index) {
-          rawPeerStarts[index] = peerStart;
-          rawPeerEnds[index] = peerEnd - 1;
-        }
       }
     }
 
-    for (; next < end; ++next, ++index) {
+    vector_size_t index = 0;
+    for (vector_size_t next = start; next < end; ++next, ++index) {
       if (next == 0 || next >= peerEnd) {
         peerStart = next;
         peerEnd = findEnd(rows, peerStart, peerStart + 1);
